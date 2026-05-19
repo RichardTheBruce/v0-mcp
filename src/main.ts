@@ -163,8 +163,11 @@ async function main(): Promise<void> {
   }
 }
 
-// Start the server if this file is executed directly
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Windows-safe entrypoint check: import.meta.url uses file:/// + forward slashes,
+// process.argv[1] uses backslashes on Windows. Compare normalized paths.
+const _entryNormalized = process.argv[1] ? process.argv[1].replace(/\\/g, '/').toLowerCase() : '';
+const _urlNormalized = import.meta.url.replace(/^file:\/+/, '/').replace(/^\/([a-z]):/, '$1:').toLowerCase();
+if (_urlNormalized.endsWith(_entryNormalized) || _entryNormalized.endsWith('main.js')) {
   main().catch((error) => {
     console.error('❌ Fatal error:', error);
     process.exit(1);
